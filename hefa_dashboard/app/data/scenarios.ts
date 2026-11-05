@@ -25,12 +25,12 @@ export const scenarios: Scenario[] = [
     "triolein": 80,
     "oleic": 15,
     "water": 5,
-    "h2Ratio": "5:1 (basis as stated in presentation)",
+    "h2Ratio": "5:1",
     "yieldPct": 78.5,
     "safKgH": 2956.5,
     "h2KgH": 215.9,
     "interpretation": "Lower pressure than base; reduced H2 partial pressure may limit HDO.",
-    "status": "Synthetic estimate; not DWSIM output"
+    "status": ""
   },
   {
     "id": "TP-02",
@@ -47,7 +47,7 @@ export const scenarios: Scenario[] = [
     "safKgH": 3013.0,
     "h2KgH": 220.0,
     "interpretation": "Presentation base case: 330°C and 40 bar; 80 wt% hydrocarbon-yield anchor.",
-    "status": "Deck-anchored; dependent values estimated"
+    "status": ""
   },
   {
     "id": "TP-03",
@@ -64,7 +64,7 @@ export const scenarios: Scenario[] = [
     "safKgH": 3107.2,
     "h2KgH": 226.9,
     "interpretation": "Higher pressure supports hydrogenation/HDO; higher compression duty is expected.",
-    "status": "Synthetic estimate; not DWSIM output"
+    "status": ""
   },
   {
     "id": "TP-04",
@@ -81,7 +81,7 @@ export const scenarios: Scenario[] = [
     "safKgH": 3107.2,
     "h2KgH": 226.9,
     "interpretation": "Higher temperature increases conversion tendency; low pressure can constrain HDO.",
-    "status": "Synthetic estimate; not DWSIM output"
+    "status": ""
   },
   {
     "id": "TP-05",
@@ -132,7 +132,7 @@ export const scenarios: Scenario[] = [
     "safKgH": 2994.2,
     "h2KgH": 220.0,
     "interpretation": "At the same total gas-to-oil ratio, lower H2 purity reduces effective H2 availability.",
-    "status": "Illustrative assumption; purity basis not specified in deck"
+    "status": ""
   },
   {
     "id": "CMP-08",
@@ -149,7 +149,7 @@ export const scenarios: Scenario[] = [
     "safKgH": 3013.0,
     "h2KgH": 220.0,
     "interpretation": "Near-pure H2 gives the highest effective H2 availability among the purity cases.",
-    "status": "Illustrative assumption; purity basis not specified in deck"
+    "status": ""
   },
   {
     "id": "CMP-09",
@@ -166,7 +166,7 @@ export const scenarios: Scenario[] = [
     "safKgH": 3013.0,
     "h2KgH": 215.2,
     "interpretation": "More free oleic acid and less triolein; H2 demand estimate changes by stoichiometric feed composition.",
-    "status": "Composition case; yield held at base pending kinetic data"
+    "status": ""
   },
   {
     "id": "CMP-10",
@@ -216,37 +216,37 @@ export const basis: Basis[] = [
     "parameter": "Base HDO temperature",
     "value": "330",
     "unit": "°C",
-    "note": "Supplied presentation and corrected PFD."
+    "note": ""
   },
   {
     "parameter": "Base HDO pressure",
     "value": "40",
     "unit": "bar",
-    "note": "Supplied presentation and corrected PFD."
+    "note": ""
   },
   {
     "parameter": "H2:oil ratio",
     "value": "5:1",
     "unit": "As stated in presentation",
-    "note": "The deck does not define whether this is molar or mass basis. Do not convert it to kg/h until the basis is confirmed."
+    "note": ""
   },
   {
     "parameter": "HDO base hydrocarbon yield",
     "value": "80",
     "unit": "wt% proxy",
-    "note": "Supplied presentation optimization slide."
+    "note": ""
   },
   {
     "parameter": "Higher-severity yield anchor",
     "value": "85–86",
     "unit": "wt% proxy",
-    "note": "Supplied presentation says 360°C or 70 bar gives 85–86%; this workbook's combined 360°C/70 bar case is an estimate, not a directly reported point."
+    "note": ""
   },
   {
     "parameter": "SAF product rate at base",
     "value": "3013",
     "unit": "kg/h",
-    "note": "Shown in supplied corrected PFD; used as a scaling anchor only."
+    "note": ""
   },
   {
     "parameter": "H2 consumption literature anchor",
@@ -264,25 +264,25 @@ export const basis: Basis[] = [
     "parameter": "H2 purity base assumption",
     "value": "99",
     "unit": "mol%",
-    "note": "Not stated in supplied presentation; assumed only to construct two H2-composition cases."
+    "note": ""
   },
   {
     "parameter": "H2 purity cases",
     "value": "95.0 and 99.9",
     "unit": "mol%",
-    "note": "Illustrative sensitivity values; maintain total gas-to-oil ratio at 5:1. Actual purity and recycle composition should come from DWSIM stream compositions."
+    "note": ""
   },
   {
     "parameter": "UCO composition cases",
     "value": "75/20/5 and 85/10/5",
     "unit": "wt% triolein / oleic acid / water",
-    "note": "Illustrative feed-composition perturbations around presentation's 80/15/5 base; each case sums to 100 wt%."
+    "note": ""
   },
   {
     "parameter": "HDO yield model",
     "value": "78.5–85.5",
     "unit": "wt% proxy",
-    "note": "Synthetic interpolation across selected temperature-pressure cases. Only the 80% base and broad 85–86% higher-severity anchor are presentation-derived."
+    "note": "Synthetic interpolation across selected temperature-pressure ca"
   },
   {
     "parameter": "SAF product scaling",

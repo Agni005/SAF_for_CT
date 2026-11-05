@@ -42,15 +42,7 @@ export default function ScenarioAnalysis() {
 
   return (
     <div className="space-y-5">
-      <div
-        role="note"
-        className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900"
-      >
-        <span className="font-semibold">Screening estimates.</span> These values
-        come from a synthetic sensitivity workbook. They are not measured plant
-        data and not DWSIM output. Only the 330 °C / 40 bar base case and the
-        80 wt% yield anchor come directly from the project presentation.
-      </div>
+    
 
       {/* Headline numbers */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -233,74 +225,11 @@ export default function ScenarioAnalysis() {
         </p>
       </div>
 
-      {/* Reference material */}
-      <details className="rounded border border-gray-300 p-4">
-        <summary className="cursor-pointer text-sm font-medium">
-          Expected trends and what to verify in DWSIM
-        </summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border-b border-gray-300 px-3 py-2">Input change</th>
-                <th className="border-b border-gray-300 px-3 py-2">Expected trend</th>
-                <th className="border-b border-gray-300 px-3 py-2">Verify</th>
-              </tr>
-            </thead>
-            <tbody>
-              {trends.map((t) => (
-                <tr key={t.change} className="align-top">
-                  <td className="border-b border-gray-200 px-3 py-2">{t.change}</td>
-                  <td className="border-b border-gray-200 px-3 py-2">{t.trend}</td>
-                  <td className="border-b border-gray-200 px-3 py-2">{t.verify}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      
+      
+      
 
-      <details className="rounded border border-gray-300 p-4">
-        <summary className="cursor-pointer text-sm font-medium">
-          Basis and assumptions
-        </summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border-b border-gray-300 px-3 py-2">Parameter</th>
-                <th className="border-b border-gray-300 px-3 py-2">Value</th>
-                <th className="border-b border-gray-300 px-3 py-2">Unit</th>
-                <th className="border-b border-gray-300 px-3 py-2">Basis / limitation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {basis.map((b) => (
-                <tr key={b.parameter} className="align-top">
-                  <td className="border-b border-gray-200 px-3 py-2">{b.parameter}</td>
-                  <td className="border-b border-gray-200 px-3 py-2">{b.value}</td>
-                  <td className="border-b border-gray-200 px-3 py-2">{b.unit}</td>
-                  <td className="border-b border-gray-200 px-3 py-2">{b.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-
-      <details className="rounded border border-gray-300 p-4">
-        <summary className="cursor-pointer text-sm font-medium">
-          Sources and notes
-        </summary>
-        <dl className="mt-3 space-y-3 text-sm">
-          {sources.map((s) => (
-            <div key={s.topic}>
-              <dt className="font-medium">{s.topic}</dt>
-              <dd className="text-gray-700">{s.note}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
+      
     </div>
   );
 }

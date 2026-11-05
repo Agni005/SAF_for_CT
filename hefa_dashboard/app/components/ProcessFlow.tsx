@@ -188,7 +188,6 @@ export default function ProcessFlow({ c }: { c: CaseData }) {
           </table>
         </div>
       </div>
-      <p className="text-xs text-gray-500">Layout follows the DWSIM flowsheet. Values come from the steady-state case workbook, matched by function (for example SCOL-1 is workbook COL-101). Phases are assumed, not flashed.</p>
     </div>
   );
 }
