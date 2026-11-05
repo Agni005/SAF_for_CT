@@ -4,10 +4,10 @@ import { useState } from "react";
 import type { CaseData } from "../data/cases";
 
 type Kind = "pump" | "vessel" | "heater" | "cooler" | "reactor" | "mix" | "valve" | "column" | "comp";
-type Node = { id: string; label: string; x: number; y: number; kind: Kind; tags: string[]; st: string[]; note?: string };
+type Node = { id: string; label: string; x: number; y: number; kind: Kind; tags: string[]; st: string[]; note?: string; dx?: number };
 type Edge = { pts: [number, number][]; s?: string; text?: string; lx?: number; ly?: number; anchor?: "start" | "middle" | "end" };
 
-const Y1 = 240, Y2 = 450, YG = 95, YL = 150;
+const Y1 = 240, Y2 = 450, YG = 95, YL = 185;
 
 // Layout and names follow the DWSIM flowsheet; `tags` are the equivalent equipment in the case workbook.
 const nodes: Node[] = [
@@ -17,7 +17,8 @@ const nodes: Node[] = [
   { id: "H-1", label: "H-1", x: 410, y: Y1, kind: "heater", tags: ["H-102"], st: ["S08", "S09"] },
   { id: "HDO", label: "Hydrodeoxygenation", x: 520, y: Y1, kind: "reactor", tags: ["R-101"], st: ["S09", "S10"] },
   { id: "COOL-7", label: "Effluent Cooler-7", x: 630, y: Y1, kind: "cooler", tags: ["E-101"], st: ["S10", "S11"] },
-  { id: "SEP-100", label: "SEP-100", x: 740, y: Y1, kind: "vessel", tags: ["VLV-101", "V-101"], st: ["S12", "S13", "S14", "S15"], note: "Three-phase separator: gas, sour water, organic liquid." },
+  { id: "SEP-100", label: "SEP-100", x: 725, y: Y1, kind: "vessel", dx: 55, tags: ["VLV-101", "V-101"], st: ["S11", "S12", "S14"], note: "Water-removal separator (workbook three-phase separator V-101): sour water leaves as S14; the hydrocarbon stream goes to SEPARATOR." },
+  { id: "SEPARATOR", label: "SEPARATOR", x: 830, y: Y1, kind: "vessel", dx: 45, tags: ["V-101"], st: ["S13", "S15"], note: "Gas / organic-liquid split of the same workbook separator V-101: H₂-rich gas (S13) overhead, organic liquid (S15) to P-103." },
   { id: "P-103", label: "P-103", x: 755, y: Y2, kind: "pump", tags: ["P-103"], st: ["S15", "S16"] },
   { id: "MIX-102", label: "MIX-102", x: 840, y: Y2, kind: "mix", tags: ["MIX-102"], st: ["S16", "S17", "S18"] },
   { id: "HEATER", label: "HEATER", x: 930, y: Y2, kind: "heater", tags: ["H-103"], st: ["S18", "S19"] },
@@ -29,10 +30,10 @@ const nodes: Node[] = [
   { id: "SEP-B", label: "Separator", x: 1470, y: Y2, kind: "vessel", tags: ["V-102"], st: ["S24", "S25", "S26"] },
   { id: "SCOL-1", label: "SCOL-1", x: 1590, y: Y2, kind: "column", tags: ["COL-101"], st: ["S29", "S30", "S31"], note: "Naphtha splitter." },
   { id: "DCOL-1", label: "DCOL-1", x: 1710, y: Y2, kind: "column", tags: ["COL-102"], st: ["S32", "S33", "S34"], note: "Jet / diesel fractionator." },
-  { id: "MIX-103", label: "MIX-103", x: 1100, y: YG, kind: "mix", tags: ["MIX-103"], st: ["S13", "S25", "S35"] },
+  { id: "MIX-103", label: "MIX-103", x: 900, y: YG, kind: "mix", tags: ["MIX-103"], st: ["S13", "S25", "S35"] },
   { id: "C3", label: "C3 gas cooler", x: 1000, y: YG, kind: "cooler", tags: [], st: ["S35"], note: "Not itemised in the workbook; gas stream S35 shown." },
-  { id: "CS", label: "Gas clean-up", x: 900, y: YG, kind: "vessel", tags: ["CS-101", "SPL-101"], st: ["S35", "S36", "S37", "S38", "S39"] },
-  { id: "C1", label: "C1 compressor", x: 800, y: YG, kind: "comp", tags: ["K-101", "MIX-104", "SPL-102"], st: ["S39", "S40", "S41", "S42"] },
+  { id: "CS", label: "Gas clean-up", x: 1100, y: YG, kind: "vessel", tags: ["CS-101", "SPL-101"], st: ["S35", "S36", "S37", "S38", "S39"] },
+  { id: "C1", label: "C1 compressor", x: 1200, y: YG, kind: "comp", tags: ["K-101", "MIX-104", "SPL-102"], st: ["S39", "S40", "S41", "S42"] },
 ];
 
 const edges: Edge[] = [
@@ -41,14 +42,15 @@ const edges: Edge[] = [
   { pts: [[240, Y1], [298, Y1]], s: "S05", lx: 268, ly: Y1 - 10 },
   { pts: [[215, Y1 + 36], [215, Y1 + 100]], s: "S04", text: "Impurities", lx: 225, ly: Y1 + 80, anchor: "start" },
   { pts: [[320, Y1 + 100], [320, Y1 + 24]], s: "S40", text: "Pure H2", lx: 330, ly: Y1 + 90, anchor: "start" },
-  { pts: [[775, YG], [320, YG], [320, Y1 - 24]], s: "S42", text: "29 recycle H2 gas", lx: 540, ly: YG - 10 },
+  { pts: [[1200, YG - 22], [1200, 20], [320, 20], [320, Y1 - 24]], s: "S42", text: "29 recycle H2 gas", lx: 760, ly: 12 },
   { pts: [[342, Y1], [388, Y1]], s: "S08", lx: 365, ly: Y1 - 10 },
   { pts: [[432, Y1], [492, Y1]], s: "S09", lx: 462, ly: Y1 - 10 },
   { pts: [[548, Y1], [608, Y1]], s: "S10", lx: 578, ly: Y1 - 10 },
-  { pts: [[652, Y1], [718, Y1]], s: "S11", lx: 685, ly: Y1 - 10 },
+  { pts: [[652, Y1], [698, Y1]], s: "S11", lx: 675, ly: Y1 - 10 },
+  { pts: [[747, Y1], [808, Y1]], text: "Hydrocarbon", lx: 778, ly: Y1 - 10 },
   { pts: [[725, Y1 + 36], [725, Y1 + 100]], s: "S14", text: "S14 sour water", lx: 715, ly: Y1 + 90, anchor: "end" },
-  { pts: [[755, Y1 + 36], [755, Y2 - 24]], s: "S15", lx: 765, ly: 350, anchor: "start" },
-  { pts: [[740, Y1 - 36], [740, YL], [1100, YL], [1100, YG + 22]], s: "S13", text: "H2-rich gas", lx: 920, ly: YL - 8 },
+  { pts: [[830, Y1 + 36], [830, 360], [755, 360], [755, Y2 - 24]], s: "S15", lx: 840, ly: 335, anchor: "start" },
+  { pts: [[830, Y1 - 36], [830, YG], [878, YG]], s: "S13", text: "H2-rich gas", lx: 820, ly: 150, anchor: "end" },
   { pts: [[779, Y2], [818, Y2]], s: "S16", lx: 798, ly: Y2 - 10 },
   { pts: [[840, Y2 + 100], [840, Y2 + 22]], s: "S17", text: "S17 H2", lx: 850, ly: Y2 + 90, anchor: "start" },
   { pts: [[862, Y2], [906, Y2]], s: "S18", lx: 884, ly: Y2 - 10 },
@@ -58,16 +60,16 @@ const edges: Edge[] = [
   { pts: [[1252, Y2], [1296, Y2]], s: "S22", lx: 1274, ly: Y2 - 10 },
   { pts: [[1344, Y2], [1376, Y2]] },
   { pts: [[1414, Y2], [1448, Y2]], s: "S24", lx: 1431, ly: Y2 - 10 },
-  { pts: [[1470, Y2 - 36], [1470, YG], [1125, YG]], s: "S25", text: "gas", lx: 1480, ly: 260, anchor: "start" },
+  { pts: [[1470, Y2 - 36], [1470, YL], [900, YL], [900, YG + 22]], s: "S25", text: "gas", lx: 1480, ly: 260, anchor: "start" },
   { pts: [[1492, Y2], [1560, Y2]], s: "S29", text: "28", lx: 1526, ly: Y2 - 10 },
   { pts: [[1590, Y2 - 62], [1590, Y2 - 120]], s: "S30", text: "36 naphtha", lx: 1590, ly: Y2 - 128 },
   { pts: [[1590, Y2 + 62], [1590, Y2 + 100], [1655, Y2 + 100], [1655, Y2], [1680, Y2]], s: "S31", text: "37", lx: 1620, ly: Y2 + 92 },
   { pts: [[1710, Y2 - 62], [1710, Y2 - 120]], s: "S33", text: "38 jet / SAF", lx: 1710, ly: Y2 - 128 },
   { pts: [[1710, Y2 + 62], [1710, Y2 + 120]], s: "S34", text: "39 diesel", lx: 1710, ly: Y2 + 136 },
-  { pts: [[1075, YG], [1022, YG]], lx: 1048, ly: YG - 10 },
-  { pts: [[978, YG], [922, YG]] },
-  { pts: [[878, YG], [822, YG]], s: "S36", lx: 850, ly: YG - 10 },
-  { pts: [[900, YG - 22], [900, 20]], s: "S37", text: "CO2/H2O/C3+ out", lx: 910, ly: 30, anchor: "start" },
+  { pts: [[922, YG], [976, YG]], s: "S35", lx: 949, ly: YG - 10 },
+  { pts: [[1024, YG], [1076, YG]] },
+  { pts: [[1122, YG], [1176, YG]], s: "S36", lx: 1149, ly: YG - 10 },
+  { pts: [[1100, YG - 22], [1100, 45]], s: "S37", text: "CO2/H2O/C3+ out", lx: 1090, ly: 52, anchor: "end" },
 ];
 
 const f = (n: unknown, d = 0) => (typeof n === "number" ? n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "n/a");
@@ -134,8 +136,8 @@ export default function ProcessFlow({ c }: { c: CaseData }) {
             <g key={n.id} role="button" tabIndex={0} aria-label={n.label} aria-pressed={sel === n.id} className="cursor-pointer outline-none focus-visible:opacity-80"
               onClick={() => setSel(n.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSel(n.id)}>
               <Shape n={n} active={sel === n.id} />
-              <text x={n.x} y={n.y + (n.kind === "column" ? 80 : 54)} textAnchor="middle" fontSize="12" fontWeight="600" fill="#111827">{n.label}</text>
-              <text x={n.x} y={n.y + (n.kind === "column" ? 95 : 69)} textAnchor="middle" fontSize="10.5" fill="#4b5563">{sub(n)}</text>
+              <text x={n.x + (n.dx ?? 0)} y={n.y + (n.kind === "column" ? 80 : 54)} textAnchor="middle" fontSize="12" fontWeight="600" fill="#111827">{n.label}</text>
+              <text x={n.x + (n.dx ?? 0)} y={n.y + (n.kind === "column" ? 95 : 69)} textAnchor="middle" fontSize="10.5" fill="#4b5563">{sub(n)}</text>
             </g>
           ))}
         </svg>
