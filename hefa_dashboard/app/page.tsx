@@ -2,18 +2,31 @@
 "use client";
 
 import { useState } from "react";
+import ScenarioAnalysis from "./components/ScenarioAnalysis";
+import ProcessFlow from "./components/ProcessFlow";
+import { cases, type CaseData } from "./data/cases";
 
-const readings = [
-  { label: "HDO Reactor Temperature", tag: "TT-101", value: "353.7", unit: "°C" },
-  { label: "HDO Reactor Pressure", tag: "PT-101", value: "49.3", unit: "bar" },
-  { label: "Isomerization Temperature", tag: "TT-201", value: "336.7", unit: "°C" },
-  { label: "HDO Bed Temperature Difference", tag: "TT-102", value: "34.9", unit: "°C" },
-  { label: "Oil Feed Rate", tag: "FT-101", value: "13.4", unit: "t/h" },
-  { label: "H₂/Oil Ratio", tag: "FT-102", value: "847", unit: "Nm³/m³" },
-  { label: "Recycle H₂ Purity", tag: "AT-101", value: "92.3", unit: "%" },
-  { label: "Jet Fuel Yield", tag: "AT-201", value: "51.8", unit: "%" },
-  { label: "Jet Fuel Freeze Point", tag: "AT-202", value: "-47.4", unit: "°C" },
-];
+const fmt = (n: number | null | undefined, d = 0) =>
+  typeof n === "number"
+    ? n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
+    : "n/a";
+
+// Process readings come from the steady-state case workbook (model values, not live instruments).
+function makeReadings(c: CaseData) {
+  return [
+    { label: "HDO Reactor Temperature", tag: "TT-101", value: fmt(c.reactors["R-101"].T), unit: "°C" },
+    { label: "HDO Reactor Pressure", tag: "PT-101", value: fmt(c.reactors["R-101"].P), unit: "bar" },
+    { label: "Isomerization Temperature", tag: "TT-201", value: fmt(c.reactors["R-102"].T), unit: "°C" },
+    { label: "Hydrocracking Temperature", tag: "TT-301", value: fmt(c.reactors["R-103"].T), unit: "°C" },
+    { label: "Oil Feed Rate", tag: "FT-101", value: fmt(c.feed), unit: "kg/h" },
+    { label: "Total H₂/Oil Ratio", tag: "FT-102", value: fmt(c.h2oil), unit: "mol/mol" },
+    { label: "Recycle H₂ Purity", tag: "AT-101", value: fmt(c.recPurity, 1), unit: "mol%" },
+    { label: "Fresh H₂ Flow", tag: "FT-103", value: fmt(c.freshH2, 1), unit: "kg/h" },
+    { label: "SAF Production Rate", tag: "FT-201", value: fmt(c.saf), unit: "kg/h" },
+    { label: "SAF Yield on Fresh Oil", tag: "AT-201", value: fmt(c.yieldPct, 1), unit: "wt%" },
+    { label: "SAF Freezing Point", tag: "AT-202", value: "—", unit: "not in model" },
+  ];
+}
 
 const initialLoops = [
   { name: "HDO Temperature Control", tag: "TIC-101", mode: "AUTO" },
@@ -43,6 +56,10 @@ function SectionTitle({ children }: { children: string }) {
 export default function Home() {
   const [loops, setLoops] = useState(initialLoops);
   const [activePage, setActivePage] = useState("Overview");
+  const [caseIndex, setCaseIndex] = useState(0);
+  const c = cases[caseIndex];
+  const readings = makeReadings(c);
+  const tankFlows: Record<string, number> = { "TK-101": c.feed, "TK-201": c.saf, "TK-202": c.diesel, "TK-203": c.naphtha };
 
   function toggleMode(index: number) {
     setLoops((current) =>
@@ -66,9 +83,25 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-sm">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-green-600" />
-          <span>System Normal</span>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <span className="text-gray-600">Operating case</span>
+            <select
+              value={caseIndex}
+              onChange={(e) => setCaseIndex(Number(e.target.value))}
+              className="rounded border border-gray-400 bg-white px-2 py-1"
+            >
+              {cases.map((k, i) => (
+                <option key={k.id} value={i}>
+                  {k.label}: {k.changed}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-green-600" />
+            <span>System Normal</span>
+          </div>
         </div>
       </header>
 
@@ -78,7 +111,7 @@ export default function Home() {
             Navigation
           </p>
 
-          {["Overview", "Process Flow", "Tank Levels", "Alarms", "Controls"].map(
+          {["Overview", "Process Flow", "Tank Levels", "Scenarios", "Alarms", "Controls"].map(
             (item) => (
               <button
                 key={item}
@@ -145,6 +178,7 @@ export default function Home() {
                   </div>
 
                   <p className="mt-2 text-sm">{tank.level}% full</p>
+                  <p className="mt-1 text-xs text-gray-500">Model flow: {fmt(tankFlows[tank.tag])} kg/h</p>
                 </div>
               ))}
             </div>
@@ -152,39 +186,12 @@ export default function Home() {
 
           <section id="Process Flow" className="scroll-mt-5">
             <SectionTitle>HEFA Process Flow</SectionTitle>
+            <ProcessFlow c={c} />
+          </section>
 
-            <div className="rounded border border-gray-300 p-4">
-              <p className="mb-4 text-sm text-gray-600">
-                Main process sequence
-              </p>
-
-              <div className=" hover-grow flex flex-wrap items-center gap-2">
-                {[
-                  "Feed Oil Tank",
-                  "Feed Pump",
-                  "Preheater",
-                  "HDO Reactor",
-                  "HP Separator",
-                  "Isomerization",
-                  "Fractionation",
-                  "SAF Product",
-                ].map((name, index, arr) => (
-                  <div key={name} className="flex items-center gap-2">
-                    <div className="flex min-h-16 min-w-24 items-center justify-center rounded border border-gray-400 bg-gray-50 px-3 py-2 text-center text-sm">
-                      {name}
-                    </div>
-                    {index < arr.length - 1 && (
-                      <span className="text-lg text-gray-600">→</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5 border-t border-gray-200 pt-3 text-sm">
-                <span className="font-medium">Hydrogen recycle:</span>{" "}
-                HP Separator → Hydrogen Recycle → HDO Reactor
-              </div>
-            </div>
+          <section id="Scenarios" className="scroll-mt-5">
+            <SectionTitle>Scenario Sensitivity Analysis</SectionTitle>
+            <ScenarioAnalysis />
           </section>
 
           <section id="Alarms" className="scroll-mt-5">
